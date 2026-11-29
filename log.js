@@ -5,7 +5,7 @@ const APP = (process.env.APP_URL || "").replace(/\/+$/, "");
 if (!APP) throw new Error("APP_URL تنظیم نشده است");
 // هر جهت یک ایستگاه: اولین ایستگاهی که دست‌کم ۱٫۵ کیلومتر از مبدأ فاصله دارد (داده‌ی ایستگاه‌های اول تأخیر دارد
 // و اتوبوس باید قبل از رسیدن به ایستگاه چند دقیقه‌ای دیده شود)
-const TARGETS = [{"gid": 2529, "line": 52, "dir": "to پایانه امام علی ع", "pid": 117091, "idx": 3, "name": "نرگس10"}, {"gid": 2528, "line": 52, "dir": "to شهرک سلامت", "pid": 116072, "idx": 4, "name": "شهرداری منطقه 3"}, {"gid": 2549, "line": 80, "dir": "to سه راه ملک شهر", "pid": 117035, "idx": 6, "name": "کوی استادان"}, {"gid": 2548, "line": 80, "dir": "to پایانه صفه", "pid": 116032, "idx": 6, "name": "مترو کاوه"}];
+const TARGETS = [{"gid": 2529, "line": 52, "dir": "to پایانه امام علی ع", "pid": 117091, "idx": 3, "name": "نرگس10"}, {"gid": 2528, "line": 52, "dir": "to شهرک سلامت", "pid": 116072, "idx": 4, "name": "شهرداری منطقه 3"}, {"gid": 2549, "line": 80, "dir": "to سه راه ملک شهر", "pid": 117035, "idx": 6, "name": "کوی استادان"}, {"gid": 2548, "line": 80, "dir": "to پایانه صفه", "pid": 116032, "idx": 6, "name": "مترو کاوه"}, {"gid": 2528, "line": 52, "dir": "to شهرک سلامت", "pid": 115528, "idx": 17, "name": "قدس"}, {"gid": 2549, "line": 80, "dir": "to سه راه ملک شهر", "pid": 116896, "idx": 12, "name": "شهیدان اعلائی"}];
 const DIR = "data", LOG = DIR + "/log.csv", STATE = DIR + "/state.json";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const toLatin = s => s.replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x06F0);
