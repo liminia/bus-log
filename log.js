@@ -5,8 +5,8 @@ const APP = (process.env.APP_URL || "").replace(/\/+$/, "");
 if (!APP) throw new Error("APP_URL تنظیم نشده است");
 // هر جهت یک ایستگاه: اولین ایستگاهی که دست‌کم ۱٫۵ کیلومتر از مبدأ فاصله دارد (داده‌ی ایستگاه‌های اول تأخیر دارد
 // و اتوبوس باید قبل از رسیدن به ایستگاه چند دقیقه‌ای دیده شود)
-const TARGETS = [{"gid": 2529, "line": 52, "dir": "to پایانه امام علی ع", "pid": 117091, "idx": 3, "name": "نرگس10"}, {"gid": 2528, "line": 52, "dir": "to شهرک سلامت", "pid": 116072, "idx": 2, "name": "شهرداری منطقه 3"}, {"gid": 2549, "line": 80, "dir": "to سه راه ملک شهر", "pid": 117035, "idx": 4, "name": "کوی استادان"}, {"gid": 2548, "line": 80, "dir": "to پایانه صفه", "pid": 116032, "idx": 5, "name": "مترو کاوه"}, {"gid": 2528, "line": 52, "dir": "to شهرک سلامت", "pid": 115528, "idx": 11, "name": "قدس"}, {"gid": 2549, "line": 80, "dir": "to سه راه ملک شهر", "pid": 114903, "idx": 10, "name": "گلستان شهدا"}];
-const DIR = "data", LOG = DIR + "/log2.csv", STATE = DIR + "/state.json";
+const TARGETS = [{"gid": 2529, "line": 52, "dir": "to پایانه امام علی ع", "pid": 117091, "idx": 3, "name": "نرگس10"}, {"gid": 2548, "line": 80, "dir": "to پایانه صفه", "pid": 116032, "idx": 5, "name": "مترو کاوه"}, {"gid": 2528, "line": 52, "dir": "to شهرک سلامت", "pid": 115528, "idx": 11, "name": "قدس"}, {"gid": 2549, "line": 80, "dir": "to سه راه ملک شهر", "pid": 114903, "idx": 10, "name": "گلستان شهدا"}, {"gid": 2529, "line": 52, "dir": "to پایانه امام علی ع", "pid": 115777, "idx": 12, "name": "گلستان", "every": 2, "phase": 0}, {"gid": 2548, "line": 80, "dir": "to پایانه صفه", "pid": 116877, "idx": 14, "name": "کوچه بنفشه", "every": 2, "phase": 1}];
+const DIR = "data", LOG = DIR + "/log3.csv", STATE = DIR + "/state.json";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const toLatin = s => s.replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x06F0);
 function parseEta(text) {
@@ -29,6 +29,7 @@ const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
   if (!fs.existsSync(LOG)) fs.writeFileSync(LOG, "utc,iran_time,gid,line,direction,pid,stop_index,state,eta_min,bus_code,raw,others\n");
   const rows = [];
   for (const t of TARGETS) {
+    if (t.every && Math.floor(now / 300000) % t.every !== t.phase) continue;   // ایستگاه‌های «هر ۱۰ دقیقه» یک اجرا در میان
     if (state[t.gid] && state[t.gid].skipUntil > now) { console.log(t.gid, "تا شروع سرویس رد می‌شود"); continue; }
     let st = "error", min = "", bus = "", raw = "", oth = "";
     try {
