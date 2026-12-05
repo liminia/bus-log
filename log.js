@@ -18,22 +18,38 @@ function parseEta(text) {
   const m = t.match(/(\d+)\s*دقیقه/);
   return m ? { kind: "min", min: Number(m[1]) } : { kind: "other" };
 }
+// اتصال اول از خارج ایران گاهی کند است و تایم‌اوت می‌شود؛ پس هر درخواست یک بار دیگر هم امتحان می‌شود
+async function getRetry(url) {
+  let last;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(35000) });
+      if (r.status < 500) return r;
+      last = new Error("HTTP " + r.status);
+    } catch (e) { last = e; }
+    await sleep(3000);
+  }
+  throw last;
+}
 const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
 
 (async () => {
   const now = Date.now(), loc = new Date(now + 3.5 * 3600e3);   // وقت ایران
   const hh = loc.getUTCHours();
-  if (!process.env.FORCE && (hh < 5 || hh >= 23)) { console.log("خارج از ساعت سرویس"); return; }
+  if (!process.env.FORCE && hh < 5) { console.log("خارج از ساعت سرویس"); return; }
   fs.mkdirSync(DIR, { recursive: true });
   let state = {}; try { state = JSON.parse(fs.readFileSync(STATE, "utf8")); } catch (e) {}
   if (!fs.existsSync(LOG)) fs.writeFileSync(LOG, "utc,iran_time,gid,line,direction,pid,stop_index,state,eta_min,bus_code,raw,others\n");
+  for (let i = 0; i < 3; i++) {   // درخواست سبک برای گرم شدن اتصال (جواب ۴۰۰ هم یعنی اتصال برقرار است)
+    try { await fetch(APP + "/api/eta?pid=0", { signal: AbortSignal.timeout(20000) }); break; } catch (e) { await sleep(3000); }
+  }
   const rows = [];
   for (const t of TARGETS) {
     if (t.every && Math.floor(now / 300000) % t.every !== t.phase) continue;   // ایستگاه‌های «هر ۱۰ دقیقه» یک اجرا در میان
     if (state[t.gid] && state[t.gid].skipUntil > now) { console.log(t.gid, "تا شروع سرویس رد می‌شود"); continue; }
     let st = "error", min = "", bus = "", raw = "", oth = "";
     try {
-      const r = await fetch(APP + "/api/eta?pid=" + t.pid, { signal: AbortSignal.timeout(25000) });
+      const r = await getRetry(APP + "/api/eta?pid=" + t.pid);
       if (!r.ok) { raw = "HTTP " + r.status; }
       else {
         const list = (await r.json()).data || [];
